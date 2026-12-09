@@ -12,3 +12,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # A new Python for the image is an upgrade of its own, done on purpose with its testing.
+    # Debian's security fixes are taken at build time (Dockerfile), so staying on 3.12 is safe.
+    ignore:
+      - dependency-name: python
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
