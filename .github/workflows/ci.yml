@@ -28,7 +28,10 @@ jobs:
       - uses: astral-sh/setup-uv@v7
       # Includes the MLflow extra: it isn't in the image, but it runs on developer machines.
       - run: uv export --format requirements-txt --no-dev --extra tracking --no-emit-project > requirements.txt
-      - run: uvx pip-audit -r requirements.txt --no-deps --disable-pip
+      # GHSA-rr9w-vmjp-9cg9: pillow ImageMath crash on a crafted TIFF, no fixed release yet.
+      # Pillow only comes in through matplotlib for saving plots; nothing here opens untrusted
+      # images or calls ImageMath. Remove when Pillow ships a fix (issue #50).
+      - run: uvx pip-audit -r requirements.txt --no-deps --disable-pip --ignore-vuln GHSA-rr9w-vmjp-9cg9
 
   secrets:
     runs-on: ubuntu-latest
