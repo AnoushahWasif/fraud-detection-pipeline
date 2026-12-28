@@ -73,7 +73,7 @@ What the work found:
   - no `/docs`;
   - logs and errors without transaction values.
 - **A Docker image** with runtime dependencies only, a non-root user and a health check, published to localhost.
-- **CI:** ruff, pytest, pip-audit (including the MLflow extra) and Gitleaks, plus a smoke job. The smoke job downloads the real data, trains, builds the image, scores real transactions through the container, and scans the image with Trivy.
+- **CI:** ruff, pytest, pip-audit (including the MLflow extra) and Gitleaks, plus a smoke job. The smoke job downloads the real data, trains, checks that the validation numbers in `reports/` still come out, builds the image, scores real transactions through the container, and scans the image with Trivy.
 
 ## Stack
 
@@ -110,11 +110,11 @@ make serve                 # or: make docker && make serve-docker
 
 ```text
 config/pipeline.yaml     every setting a run depends on
-src/fraud_pipeline/      config, ingest, schema, split, evaluate, train, compare, threshold, tracking, service, holdout
+src/fraud_pipeline/      config, ingest, schema, split, evaluate, train, compare, threshold, tracking, service, holdout, reproduce
 notebooks/               01 EDA · 02 class weights vs resampling · 03 threshold
 scripts/smoke.py         the CI smoke check against a running service
 reports/                 JSON results with hashes, figures
-tests/                   104 tests: leakage, bad config, bad data, bad downloads, bad requests, refusals
+tests/                   118 tests: leakage, bad config, bad data, bad downloads, bad requests, refusals
 ```
 
 ## Limitations
@@ -124,7 +124,7 @@ tests/                   104 tests: leakage, bad config, bad data, bad downloads
 - **Anonymised PCA features.** No explanation in terms of real fields, and no way to score real-world transactions.
 - **The cost model counts reviews, not the customer's cost of a false alarm.**
 - **The API has one key and no rate limit.** It's built for a local demo.
-- **The Docker image and the CI smoke job haven't run yet.** GitHub Actions is blocked on this account, and Docker Desktop didn't start on the development laptop.
+- **The Docker image has only run in CI,** where every pull request builds it, scores real transactions through it and scans it. It hasn't run on a developer machine or a server.
 
 ## License
 
