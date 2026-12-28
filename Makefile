@@ -1,4 +1,4 @@
-.PHONY: install lint format test data train compare threshold all serve docker serve-docker
+.PHONY: install lint format test data train compare threshold ablation all serve docker serve-docker
 
 install:
 	uv sync
@@ -25,6 +25,10 @@ compare:
 
 threshold:
 	uv run python -m fraud_pipeline.threshold
+
+# About 8 minutes. Train and validation only.
+ablation:
+	uv run python -m fraud_pipeline.ablation
 
 # The whole pipeline, in order: download and validate, baseline, comparison, final model.
 all: data train compare threshold

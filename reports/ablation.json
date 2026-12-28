@@ -1,0 +1,186 @@
+{
+  "data_sha256": "b7efcb35a428bbe22347a05d2437d9177bab07ce61e51214a17bec584ad9496d",
+  "config_sha256": "2124ae913de4b3308d22a55c756aa612224a17035290b797e47e2b24f8fa375b",
+  "git": {
+    "commit": "ebe891352e6a7c9bf456eaa52ae40a7c7422626c",
+    "dirty": true
+  },
+  "python": "3.12.13",
+  "sklearn": "1.10.0",
+  "pandas": "3.1.2",
+  "seed": 0,
+  "features": [
+    "Time",
+    "V1",
+    "V2",
+    "V3",
+    "V4",
+    "V5",
+    "V6",
+    "V7",
+    "V8",
+    "V9",
+    "V10",
+    "V11",
+    "V12",
+    "V13",
+    "V14",
+    "V15",
+    "V16",
+    "V17",
+    "V18",
+    "V19",
+    "V20",
+    "V21",
+    "V22",
+    "V23",
+    "V24",
+    "V25",
+    "V26",
+    "V27",
+    "V28",
+    "Amount"
+  ],
+  "time_feature": {
+    "boosting, class weights": {
+      "raw seconds": {
+        "cv_pr_auc_folds": [
+          0.843,
+          0.8529,
+          0.7282,
+          0.8562,
+          0.6725
+        ],
+        "cv_pr_auc_mean": 0.7905,
+        "validation": {
+          "pr_auc": 0.8467,
+          "recall_at_1_per_1000": 0.7321
+        },
+        "cheapest_cost_per_1000": 9.18
+      },
+      "hour of day": {
+        "cv_pr_auc_folds": [
+          0.843,
+          0.8529,
+          0.7282,
+          0.8537,
+          0.7491
+        ],
+        "cv_pr_auc_mean": 0.8054,
+        "validation": {
+          "pr_auc": 0.8226,
+          "recall_at_1_per_1000": 0.7321
+        },
+        "cheapest_cost_per_1000": 9.88,
+        "pr_auc_gap_95": [
+          -0.065,
+          0.0063
+        ]
+      },
+      "left out": {
+        "cv_pr_auc_folds": [
+          0.8472,
+          0.8533,
+          0.7074,
+          0.8484,
+          0.6889
+        ],
+        "cv_pr_auc_mean": 0.789,
+        "validation": {
+          "pr_auc": 0.8651,
+          "recall_at_1_per_1000": 0.75
+        },
+        "cheapest_cost_per_1000": 9.39,
+        "pr_auc_gap_95": [
+          0.0044,
+          0.0377
+        ]
+      }
+    },
+    "logistic, class weights": {
+      "raw seconds": {
+        "cv_pr_auc_folds": [
+          0.7474,
+          0.6787,
+          0.6321,
+          0.869,
+          0.6995
+        ],
+        "cv_pr_auc_mean": 0.7253,
+        "validation": {
+          "pr_auc": 0.8394,
+          "recall_at_1_per_1000": 0.7143
+        },
+        "cheapest_cost_per_1000": 14.95
+      },
+      "hour of day": {
+        "cv_pr_auc_folds": [
+          0.7474,
+          0.6787,
+          0.6321,
+          0.8698,
+          0.7077
+        ],
+        "cv_pr_auc_mean": 0.7272,
+        "validation": {
+          "pr_auc": 0.8439,
+          "recall_at_1_per_1000": 0.7143
+        },
+        "cheapest_cost_per_1000": 14.95,
+        "pr_auc_gap_95": [
+          0.0004,
+          0.0112
+        ]
+      },
+      "left out": {
+        "cv_pr_auc_folds": [
+          0.7486,
+          0.674,
+          0.64,
+          0.8695,
+          0.6983
+        ],
+        "cv_pr_auc_mean": 0.7261,
+        "validation": {
+          "pr_auc": 0.8397,
+          "recall_at_1_per_1000": 0.7143
+        },
+        "cheapest_cost_per_1000": 14.95,
+        "pr_auc_gap_95": [
+          -0.0013,
+          0.0029
+        ]
+      }
+    }
+  },
+  "random_split": {
+    "runs": [
+      {
+        "frauds": 78,
+        "pr_auc": 0.8848,
+        "recall_at_1_per_1000": 0.5513
+      },
+      {
+        "frauds": 78,
+        "pr_auc": 0.7746,
+        "recall_at_1_per_1000": 0.4872
+      },
+      {
+        "frauds": 78,
+        "pr_auc": 0.8642,
+        "recall_at_1_per_1000": 0.5256
+      },
+      {
+        "frauds": 78,
+        "pr_auc": 0.8641,
+        "recall_at_1_per_1000": 0.5513
+      },
+      {
+        "frauds": 78,
+        "pr_auc": 0.9053,
+        "recall_at_1_per_1000": 0.5513
+      }
+    ],
+    "pr_auc_mean": 0.8586
+  }
+}
