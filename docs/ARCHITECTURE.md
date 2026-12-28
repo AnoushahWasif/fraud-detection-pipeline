@@ -21,10 +21,10 @@ The task is to flag fraudulent card transactions. The questions it answers:
 
 ## Known problems (to measure, not hide)
 
-- **Time ordering.** Transactions span two days. A random split lets the model see later fraud patterns, so the main split is by time (first ~70% train, then validation, then test), with a random stratified split shown only for comparison.
+- **Time ordering.** Transactions span two days. A random split lets the model see later fraud patterns, so the main split is by time (first ~70% train, then validation, then test), with a random stratified split shown only for comparison. Measured: over five random draws PR-AUC averaged 0.859 (0.775 to 0.905), against 0.847 by time, so no clear difference with this few frauds. The random draws also hold more frauds (78 against 56), which raises PR-AUC on its own.
 - **Resampling leakage.** SMOTE or undersampling applied before splitting leaks synthetic copies of test frauds. Resampling lives inside an `imblearn` pipeline, so it only ever touches training folds, and a test checks this.
 - **Duplicates across splits.** Counted and reported. The cuts are at timestamps, so exact duplicates always land in the same split.
-- **`Amount` scale and `Time` as a feature.** `Time` is seconds since the first transaction, so as a raw feature it only says "which day". It's turned into hour of day or left out, and the ablation shows which.
+- **`Amount` scale and `Time` as a feature.** `Time` is seconds since the first transaction, so validation and test only hold values the model never trained on. The served model uses it raw, which was only measured afterwards (`ablation.py`): raw, hour of day and left out come out about the same.
 
 ## Setup
 
@@ -47,6 +47,7 @@ The task is to flag fraudulent card transactions. The questions it answers:
 | `split.py` | Time-ordered split, duplicate report |
 | `train.py` | CV with resampling inside folds, model metadata (data hash, git commit, config hash) saved next to each model |
 | `threshold.py` | Cost-based threshold chosen on validation |
+| `ablation.py` | Compares `Time` as raw seconds, hour of day and left out, and a random split with the split by time. Never scores the test split |
 | `reproduce.py` | Compares freshly made validation reports with the committed ones. CI fails if a number moved |
 | `service.py` | FastAPI `POST /score`: Pydantic input (30 numeric fields with ranges), API key from the environment, request size cap, no transaction data in logs |
 | `Dockerfile` | Non-root, slim base, model loaded from hash-checked bytes |
@@ -90,6 +91,7 @@ flowchart LR
 | 9 | MLflow with a local SQLite store, no server | Tracking without running anything in the cloud |
 | 10 | The FastAPI service and Docker image stay local; no AWS deploy | Agreed scope; ThreatLens already covers the AWS side |
 | 11 | CI retrains and compares the validation numbers with the committed reports | A library upgrade can change a model without failing a test. The test split isn't part of the check: it was scored once |
+| 12 | Keep the served model although leaving `Time` out does as well | The test split is spent, so a replacement couldn't be judged fairly. A new model should start without `Time` |
 
 ## Limitations (known before starting)
 
