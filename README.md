@@ -53,10 +53,25 @@ What the work found:
 - **Unweighted boosting collapses.** It memorises the 384 training frauds and gives new frauds a score of about 10⁻¹⁰⁸: confidently wrong.
 - **Half of all frauds are under €10** (card testing). At €5 a review, catching them costs more than missing them, so the threshold leans towards the large frauds. On test, that's exactly where it failed: four frauds of €187 to €1,097 were missed.
 - **The test result is fragile.** With about 50 frauds, a few large misses decide the cost.
+- **The raw `Time` column hardly matters,** which was only tested after the model was final. It counts seconds from the first transaction, so validation and test only hold values the model never trained on. Details below.
 - **Three bugs the tests or a re-check caught:**
   - YAML reads an unquoted all-digit hash as a number;
   - the first threshold sweep sampled cut points and missed the cheapest one;
   - a NaN in a request turned FastAPI's validation error into a 500.
+
+### Does the time column help?
+
+The served model gets `Time` as raw seconds. I compared that with the hour of day and with no time at all, using the training and validation splits only (`make ablation`):
+
+| Boosting, class weights | CV mean | Validation PR-AUC | Cheapest cost per 1,000 |
+|---|---|---|---|
+| Raw seconds (served) | 0.791 | 0.847 | €9.18 |
+| Hour of day | 0.805 | 0.823 | €9.88 |
+| Left out | 0.789 | 0.865 | €9.39 |
+
+No version wins on all three. Leaving `Time` out gains 0.018 PR-AUC on validation (95% CI 0.004 to 0.038), but nothing in cross-validation, and it costs slightly more. For logistic regression, all three are within 0.005. The served model stays as it is, because the test split is already used and can't judge a replacement. A new model should start without `Time`: it does as well with one input fewer.
+
+A random split of the same rows didn't look clearly easier than the split by time: PR-AUC averaged 0.859 over five draws, against 0.847. The draws ran from 0.775 to 0.905, so with this few frauds, the choice of rows matters more than the kind of split.
 
 ## Features
 
@@ -110,11 +125,11 @@ make serve                 # or: make docker && make serve-docker
 
 ```text
 config/pipeline.yaml     every setting a run depends on
-src/fraud_pipeline/      config, ingest, schema, split, evaluate, train, compare, threshold, tracking, service, holdout, reproduce
+src/fraud_pipeline/      config, ingest, schema, split, evaluate, train, compare, threshold, tracking, service, holdout, reproduce, ablation
 notebooks/               01 EDA · 02 class weights vs resampling · 03 threshold
 scripts/smoke.py         the CI smoke check against a running service
 reports/                 JSON results with hashes, figures
-tests/                   118 tests: leakage, bad config, bad data, bad downloads, bad requests, refusals
+tests/                   123 tests: leakage, bad config, bad data, bad downloads, bad requests, refusals
 ```
 
 ## Limitations

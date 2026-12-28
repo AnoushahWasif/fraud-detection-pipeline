@@ -55,6 +55,7 @@ OpenML dataset 1597 version 1 (`creditcard`): 284,807 card transactions by Europ
 - **Two days of data from 2013.** Fraud patterns change, and the test split covers one evening.
 - **Few frauds to learn from or check against:** 384 in training, about 50 each in validation and test. Every figure above has wide uncertainty.
 - **The threshold is tuned to validation's frauds.** A different mix of fraud sizes moves the best threshold.
+- **`Time` is raw seconds since the first transaction,** so later transactions always have a value the model never trained on. Leaving it out works about as well (see the README).
 - **Anonymised features.** The model can't be explained in terms of real transaction fields.
 - **The cost model leaves out what a false alarm costs the customer.** It only counts the review cost.
 
