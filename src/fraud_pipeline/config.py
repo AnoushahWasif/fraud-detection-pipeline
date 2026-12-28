@@ -58,7 +58,7 @@ class ConfigError(ValueError):
 
 
 def load(path: Path = DEFAULT) -> tuple[Config, str]:
-    """The validated config and the SHA-256 of the file's bytes, saved with every model."""
+    """The validated config and the SHA-256 of the file, saved with every model."""
     try:
         raw = path.read_bytes()
         parsed = yaml.safe_load(raw)
@@ -67,6 +67,8 @@ def load(path: Path = DEFAULT) -> tuple[Config, str]:
     if not isinstance(parsed, dict):
         raise ConfigError(f"{path} must be a mapping of settings")
     try:
-        return Config.model_validate(parsed), hashlib.sha256(raw).hexdigest()
+        # Git may check the file out with Windows line endings; the settings are the same.
+        sha = hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()
+        return Config.model_validate(parsed), sha
     except ValueError as exc:
         raise ConfigError(f"{path}: {exc}") from exc

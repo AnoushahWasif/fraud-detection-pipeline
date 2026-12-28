@@ -58,3 +58,12 @@ def test_an_unquoted_all_digit_hash_is_refused_not_misread(tmp_path, config_text
     text = config_text(sha="1" * 64).replace('"' + "1" * 64 + '"', "1" * 64)
     with pytest.raises(config.ConfigError, match="sha256"):
         config.load(write(tmp_path, text))
+
+
+def test_line_endings_do_not_change_the_hash(tmp_path, config_text):
+    unix, windows = tmp_path / "unix.yaml", tmp_path / "windows.yaml"
+    unix.write_bytes(config_text().encode())
+    windows.write_bytes(config_text().replace("\n", "\r\n").encode())
+    assert config.load(unix) == config.load(windows)
+    unix.write_bytes(config_text(review_eur=6.0).encode())
+    assert config.load(unix)[1] != config.load(windows)[1]
